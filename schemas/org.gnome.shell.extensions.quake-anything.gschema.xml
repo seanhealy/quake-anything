@@ -24,5 +24,14 @@
         focus, raise and focus it instead of hiding it. Pressing again hides it.
       </description>
     </key>
+    <key name="edge-gap" type="i">
+      <range min="0" max="100"/>
+      <default>0</default>
+      <summary>Gap between the window and the screen edges</summary>
+      <description>
+        Space in pixels between a docked window and the edges of the work area,
+        which already excludes panels such as the top bar.
+      </description>
+    </key>
   </schema>
 </schemalist>

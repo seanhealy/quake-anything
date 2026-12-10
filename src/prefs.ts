@@ -81,6 +81,25 @@ export default class QuakeAnythingPreferences extends ExtensionPreferences {
         behaviorGroup.add(focusRow);
         page.add(behaviorGroup);
 
+        const [, [edgeGapLower, edgeGapUpper]] = settings.settings_schema
+            .get_key('edge-gap')
+            .get_range()
+            .recursiveUnpack() as [string, [number, number]];
+        const layoutGroup = new Adw.PreferencesGroup({title: _('Layout')});
+        const edgeGapRow = new Adw.SpinRow({
+            title: _('Edge gap'),
+            subtitle: _('Gap between the window and display edge.'),
+            adjustment: new Gtk.Adjustment({
+                lower: edgeGapLower,
+                upper: edgeGapUpper,
+                step_increment: 1,
+                page_increment: 5,
+            }),
+        });
+        settings.bind('edge-gap', edgeGapRow, 'value', Gio.SettingsBindFlags.DEFAULT);
+        layoutGroup.add(edgeGapRow);
+        page.add(layoutGroup);
+
         this._rebuildList();
         this._settingsChangedId = settings.connect('changed::entries', () => {
             this._rebuildList();
