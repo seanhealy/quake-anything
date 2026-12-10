@@ -46,7 +46,7 @@ export default class QuakeAnythingExtension extends Extension {
 
     private _syncFocusBeforeHide(): void {
         if (this._settings && this._quake)
-            this._quake.focusBeforeHide = this._settings.get_boolean('focus-before-hide');
+            this._quake.setFocusBeforeHide(this._settings.get_boolean('focus-before-hide'));
     }
 
     private _reload(): void {
