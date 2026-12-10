@@ -88,7 +88,7 @@ export default class QuakeAnythingPreferences extends ExtensionPreferences {
         const layoutGroup = new Adw.PreferencesGroup({title: _('Layout')});
         const edgeGapRow = new Adw.SpinRow({
             title: _('Edge gap'),
-            subtitle: _('Gap between the window and display edge'),
+            subtitle: _('Gap between the window and display edge.'),
             adjustment: new Gtk.Adjustment({
                 lower: edgeGapLower,
                 upper: edgeGapUpper,
