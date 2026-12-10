@@ -56,12 +56,23 @@ export function getWorkAreaForMonitor(monitorIndex: number): Rect {
     };
 }
 
+function getGappedWorkArea(monitorIndex: number, edgeGap: number): Rect {
+    const work = getWorkAreaForMonitor(monitorIndex);
+    return {
+        x: work.x + edgeGap,
+        y: work.y + edgeGap,
+        width: work.width - 2 * edgeGap,
+        height: work.height - 2 * edgeGap,
+    };
+}
+
 export function computeQuakeRect(
     side: QuakeSide,
     percent: number,
     monitorIndex: number,
+    edgeGap: number,
 ): Rect {
-    const work = getWorkAreaForMonitor(monitorIndex);
+    const work = getGappedWorkArea(monitorIndex, edgeGap);
     const p = Math.min(90, Math.max(10, percent)) / 100;
 
     switch (side) {
@@ -104,8 +115,9 @@ export function percentFromRect(
     side: QuakeSide,
     rect: Rect,
     monitorIndex: number,
+    edgeGap: number,
 ): number {
-    const work = getWorkAreaForMonitor(monitorIndex);
+    const work = getGappedWorkArea(monitorIndex, edgeGap);
     let ratio: number;
     if (side === 'top' || side === 'bottom')
         ratio = work.height > 0 ? rect.height / work.height : 0.4;
@@ -115,15 +127,15 @@ export function percentFromRect(
     return Math.min(90, Math.max(10, Math.round(ratio * 100)));
 }
 
-export function slideOffsetForSide(side: QuakeSide, rect: Rect): { x: number; y: number } {
+export function slideOffsetForSide(side: QuakeSide, rect: Rect, edgeGap: number): { x: number; y: number } {
     switch (side) {
     case 'top':
-        return { x: 0, y: -rect.height };
+        return { x: 0, y: -(rect.height + edgeGap) };
     case 'bottom':
-        return { x: 0, y: rect.height };
+        return { x: 0, y: rect.height + edgeGap };
     case 'left':
-        return { x: -rect.width, y: 0 };
+        return { x: -(rect.width + edgeGap), y: 0 };
     case 'right':
-        return { x: rect.width, y: 0 };
+        return { x: rect.width + edgeGap, y: 0 };
     }
 }

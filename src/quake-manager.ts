@@ -69,6 +69,7 @@ export class QuakeManager {
     private _pending: PendingClaim | null = null;
     private _animating = new Set<string>();
     private _focusBeforeHide = true;
+    private _edgeGap = 0;
     private _applyingGeometry = new Set<string>();
     private _sourceIds = new Set<number>();
     private _firstFrameWatches = new Map<string, FirstFrameWatch>();
@@ -140,6 +141,10 @@ export class QuakeManager {
 
     setFocusBeforeHide(focusBeforeHide: boolean): void {
         this._focusBeforeHide = focusBeforeHide;
+    }
+
+    setEdgeGap(edgeGap: number): void {
+        this._edgeGap = edgeGap;
     }
 
     getEntry(id: string): QuakeEntry | undefined {
@@ -429,6 +434,7 @@ export class QuakeManager {
             entry.side,
             { x: frame.x, y: frame.y, width: frame.width, height: frame.height },
             monitor,
+            this._edgeGap,
         );
         this._livePercent.set(entryId, percent);
         this._lastMonitor.set(entryId, monitor);
@@ -450,7 +456,7 @@ export class QuakeManager {
             ? getPointerMonitorIndex()
             : win.get_monitor();
         const monitor = sanitizeMonitorIndex(rawMonitor);
-        const rect = computeQuakeRect(entry.side, percent, monitor);
+        const rect = computeQuakeRect(entry.side, percent, monitor, this._edgeGap);
         if (!isValidRect(rect)) {
             console.error('[quake-anything] refusing invalid quake rect', rect);
             return;
@@ -519,11 +525,12 @@ export class QuakeManager {
             entry.side,
             this._effectivePercent(entryId, entry),
             sanitizeMonitorIndex(win.get_monitor()),
+            this._edgeGap,
         );
         if (!isValidRect(rect))
             return;
 
-        const offset = slideOffsetForSide(entry.side, rect);
+        const offset = slideOffsetForSide(entry.side, rect, this._edgeGap);
         actor.remove_all_transitions();
         actor.set_translation(offset.x, offset.y, 0);
         this._animating.add(entryId);
@@ -549,6 +556,7 @@ export class QuakeManager {
             entry.side,
             this._effectivePercent(entryId, entry),
             sanitizeMonitorIndex(win.get_monitor()),
+            this._edgeGap,
         );
         actor?.remove_all_transitions();
         actor?.set_translation(0, 0, 0);
@@ -558,7 +566,7 @@ export class QuakeManager {
             return;
         }
 
-        const offset = slideOffsetForSide(entry.side, rect);
+        const offset = slideOffsetForSide(entry.side, rect, this._edgeGap);
         this._animating.add(entryId);
         easeTranslation(actor, offset.x, offset.y, {
             duration: ANIM_MS,

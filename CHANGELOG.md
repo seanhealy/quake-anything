@@ -12,6 +12,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - "Focus before hiding" setting, on by default: pressing the shortcut on a
   shown window that doesn't have focus raises and focuses it instead of hiding
   it. Press again to hide.
+- "Edge gap" setting: space in pixels between a docked window and the screen
+  edges, measured inside panels such as the top bar.
 
 ### Changed
 
