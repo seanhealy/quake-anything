@@ -75,7 +75,7 @@ export default class QuakeAnythingPreferences extends ExtensionPreferences {
         const behaviorGroup = new Adw.PreferencesGroup({title: _('Behavior')});
         const focusRow = new Adw.SwitchRow({
             title: _('Focus before hiding'),
-            subtitle: _('If the window is shown but not focused, the shortcut focuses it. Press again to hide.'),
+            subtitle: _('If the window is shown but not focused bring it to the front.'),
         });
         settings.bind('focus-before-hide', focusRow, 'active', Gio.SettingsBindFlags.DEFAULT);
         behaviorGroup.add(focusRow);
