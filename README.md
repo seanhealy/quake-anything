@@ -73,6 +73,8 @@ Quake edge and size.
 - Windows survive suspend and resume in place
 - If the window is shown but another window has focus, the shortcut focuses it
   first (turn off **Focus before hiding** in Settings to always hide)
+- Optional **Edge gap** keeps the window a set number of pixels away from the
+  screen edges and panels
 
 ## Notes
 
