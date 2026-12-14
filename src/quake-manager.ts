@@ -68,6 +68,7 @@ export class QuakeManager {
     private _lastMonitor = new Map<string, number>();
     private _pending: PendingClaim | null = null;
     private _animating = new Set<string>();
+    private _focusBeforeHide = true;
     private _applyingGeometry = new Set<string>();
     private _sourceIds = new Set<number>();
     private _firstFrameWatches = new Map<string, FirstFrameWatch>();
@@ -137,6 +138,10 @@ export class QuakeManager {
             this._entries.set(entry.id, entry);
     }
 
+    setFocusBeforeHide(focusBeforeHide: boolean): void {
+        this._focusBeforeHide = focusBeforeHide;
+    }
+
     getEntry(id: string): QuakeEntry | undefined {
         return this._entries.get(id);
     }
@@ -153,10 +158,15 @@ export class QuakeManager {
             return;
         }
 
-        if (this._isVisible(win))
-            this._hide(entryId, win, entry);
-        else
+        if (this._animating.has(entryId))
+            return;
+
+        if (!this._isVisible(win))
             this._show(entryId, win, entry);
+        else if (this._focusBeforeHide && !win.has_focus())
+            win.activate(global.get_current_time());
+        else
+            this._hide(entryId, win, entry);
     }
 
     private _isWindowAlive(win: Meta.Window | null | undefined): boolean {
@@ -527,8 +537,6 @@ export class QuakeManager {
     }
 
     private _hide(entryId: string, win: Meta.Window, entry: QuakeEntry): void {
-        if (this._animating.has(entryId))
-            return;
         if (!this._isWindowAlive(win)) {
             this._detachWindow(entryId, true);
             return;
@@ -557,16 +565,20 @@ export class QuakeManager {
             mode: Clutter.AnimationMode.EASE_IN_CUBIC,
             onStopped: (isFinished: boolean) => {
                 this._animating.delete(entryId);
-                if (!isFinished || this._windows.get(entryId) !== win || !this._isWindowAlive(win))
+                if (this._windows.get(entryId) !== win || !this._isWindowAlive(win))
                     return;
 
-                this._minimizeWithoutAnimation(win);
+                if (isFinished)
+                    this._minimizeWithoutAnimation(win);
                 actor.set_translation(0, 0, 0);
             },
         });
     }
 
     private _minimizeWithoutAnimation(win: Meta.Window): void {
+        if (win.minimized)
+            return;
+
         const actor = win.get_compositor_private() as Clutter.Actor | null;
         if (actor)
             Main.wm.skipNextEffect(actor);
